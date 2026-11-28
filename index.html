@@ -164,14 +164,12 @@ if (!maplibregl || !maplibregl.Map) {
   return;
 }
   
-
-  const START = {
-    center: [77.2090, 28.6139],
-    zoom: 15.5,
-    pitch: 60,
-    bearing: -20
-  };
-
+const START = {
+  center: [77.2090, 28.6139],
+  zoom: 16,
+  pitch: 70,
+  bearing: -20
+};
   let is3D = true;
 
   const map = new maplibregl.Map({
@@ -223,32 +221,51 @@ if (!maplibregl || !maplibregl.Map) {
         }
       }
 
-      const buildings = {
-        id: 'circle-3d-buildings',
-        source: 'circle-buildings',
-        'source-layer': 'building',
-        type: 'fill-extrusion',
-        minzoom: 14,
-        filter: ['!=', ['get', 'hide_3d'], true],
-        paint: {
-          'fill-extrusion-color': '#8399b1',
+      
+const buildings = {
+  id: 'circle-3d-buildings',
+  source: 'circle-buildings',
+  'source-layer': 'building',
+  type: 'fill-extrusion',
+  minzoom: 15,
 
-          'fill-extrusion-height': [
-            'interpolate',
-            ['linear'],
-            ['zoom'],
-            14, 0,
-            15, ['coalesce', ['get', 'render_height'], 0]
-          ],
+  filter: [
+    '!=',
+    ['get', 'hide_3d'],
+    true
+  ],
 
-          'fill-extrusion-base': [
-            'coalesce',
-            ['get', 'render_min_height'], 0
-          ],
+  paint: {
+    'fill-extrusion-color': [
+      'interpolate',
+      ['linear'],
+      ['coalesce', ['get', 'render_height'], 0],
+      0, '#aab7c8',
+      50, '#829bb9',
+      150, '#547da8',
+      300, '#315d8b'
+    ],
 
-          'fill-extrusion-opacity': 0.9
-        }
-      };
+    'fill-extrusion-height': [
+      'interpolate',
+      ['linear'],
+      ['zoom'],
+      15, 0,
+      16, ['coalesce', ['get', 'render_height'], 0]
+    ],
+
+    'fill-extrusion-base': [
+      'interpolate',
+      ['linear'],
+      ['zoom'],
+      15, 0,
+      16, ['coalesce', ['get', 'render_min_height'], 0]
+    ],
+
+    'fill-extrusion-opacity': 0.95
+  }
+};
+      
 
       if (labelLayer) {
         map.addLayer(buildings, labelLayer);
