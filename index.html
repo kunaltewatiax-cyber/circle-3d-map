@@ -158,10 +158,12 @@ import * as maplibregl from
     status.textContent = 'CIRCLE 3D · Map error';
   }
 
-  if (!window.maplibregl) {
-    showError('MapLibre library did not load. Check your internet connection.');
-    return;
-  }
+ 
+if (!maplibregl || !maplibregl.Map) {
+  showError('MapLibre module is unavailable.');
+  return;
+}
+  
 
   const START = {
     center: [77.2090, 28.6139],
