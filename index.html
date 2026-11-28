@@ -164,12 +164,14 @@ if (!maplibregl || !maplibregl.Map) {
   return;
 }
   
+
 const START = {
-  center: [77.2090, 28.6139],
-  zoom: 17,
-  pitch: 75,
-  bearing: -20
+  center: [-74.0066, 40.7135],
+  zoom: 15.8,
+  pitch: 65,
+  bearing: -17.6
 };
+  
   let is3D = true;
 
   const map = new maplibregl.Map({
@@ -258,7 +260,7 @@ const buildings = {
   ['coalesce', ['get', 'render_min_height'], 0]
 ],
 
-    'fill-extrusion-opacity': 0.95
+    'fill-extrusion-opacity': 1
   }
 };
       
