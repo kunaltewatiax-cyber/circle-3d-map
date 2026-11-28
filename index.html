@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,66 +8,58 @@ content="width=device-width, initial-scale=1.0">
 <title>CIRCLE 3D Explore</title>
 
 <link rel="stylesheet"
-href="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.css"/>
+href="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.css">
+
+<script src="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.js"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 html, body {
   margin: 0;
-  padding: 0;
   width: 100%;
   height: 100%;
   overflow: hidden;
+  background: #111820;
   font-family: Arial, sans-serif;
-  background: #101820;
 }
 
 #map {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
 }
 
-/* Top search panel */
 .top-panel {
   position: absolute;
-  top: 18px;
-  left: 14px;
-  right: 14px;
   z-index: 5;
+  top: 15px;
+  left: 12px;
+  right: 12px;
+  height: 58px;
+  padding: 0 15px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 13px 15px;
-  border-radius: 18px;
-  background: rgba(15, 23, 35, 0.92);
+  gap: 13px;
+  border-radius: 17px;
+  background: rgba(15,24,37,.94);
   color: white;
-  box-shadow: 0 5px 25px #0005;
-  backdrop-filter: blur(12px);
 }
 
 .logo {
   font-size: 21px;
   font-weight: 800;
   letter-spacing: 1px;
-  color: #ffffff;
 }
 
 .search {
   flex: 1;
-  min-width: 0;
-  color: #c4ccd5;
+  color: #b8c5d4;
   font-size: 13px;
 }
 
-/* Map controls */
 .controls {
   position: absolute;
-  right: 15px;
+  right: 14px;
   bottom: 35px;
   z-index: 5;
   display: flex;
@@ -77,56 +68,56 @@ html, body {
 }
 
 .control {
-  width: 47px;
-  height: 47px;
-  border: 1px solid #ffffff22;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #ffffff25;
   border-radius: 15px;
-  background: #172333;
+  background: #19283a;
   color: white;
-  font-size: 21px;
-  cursor: pointer;
+  font-size: 20px;
 }
 
-/* Sample social marker */
+.status {
+  position: absolute;
+  z-index: 5;
+  left: 12px;
+  bottom: 35px;
+  max-width: calc(100% - 90px);
+  padding: 11px 13px;
+  background: #19283a;
+  color: white;
+  border-radius: 12px;
+  font-size: 11px;
+}
+
 .circle-marker {
   width: 48px;
   height: 48px;
-  border-radius: 50%;
   display: flex;
-  align-items: center;
   justify-content: center;
-  background: #ffffff;
+  align-items: center;
+  border-radius: 50%;
   border: 3px solid #5d9dff;
-  color: #172333;
+  background: white;
+  color: #152438;
   font-weight: 900;
   font-size: 19px;
   box-shadow: 0 3px 15px #0008;
 }
 
-.status {
-  position: absolute;
-  left: 15px;
-  bottom: 35px;
-  z-index: 5;
-  background: #172333ee;
-  color: #e9f1fa;
-  border-radius: 12px;
-  padding: 10px 13px;
-  font-size: 11px;
-}
-
 #error {
+  display: none;
   position: absolute;
+  z-index: 20;
+  top: 85px;
   left: 12px;
   right: 12px;
-  top: 90px;
-  z-index: 10;
-  color: white;
-  background: #8b2525;
   padding: 12px;
-  border-radius: 10px;
-  display: none;
+  border-radius: 12px;
+  background: #8b2525;
+  color: white;
   font-size: 12px;
+  overflow-wrap: anywhere;
 }
 </style>
 </head>
@@ -144,213 +135,227 @@ html, body {
 <div id="error"></div>
 
 <div class="controls">
-  <button class="control" id="tilt"
-  aria-label="Change camera tilt">3D</button>
-
-  <button class="control" id="locate"
-  aria-label="My location">⌖</button>
-
-  <button class="control" id="reset"
-  aria-label="Reset map">↻</button>
+  <button class="control" id="tilt">3D</button>
+  <button class="control" id="locate">⌖</button>
+  <button class="control" id="reset">↻</button>
 </div>
 
 <div class="status" id="status">
-  CIRCLE 3D · Loading map...
+  CIRCLE 3D · Starting map...
 </div>
 
-<script type="module">
-import maplibregl from
-'https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.mjs';
+<script>
+(function () {
 
-const errorBox = document.getElementById('error');
-const statusBox = document.getElementById('status');
+  const status = document.getElementById('status');
+  const errorBox = document.getElementById('error');
 
-const START = {
-  center: [77.2090, 28.6139],
-  zoom: 15.5,
-  pitch: 60,
-  bearing: -20
-};
-
-let is3D = true;
-
-const map = new maplibregl.Map({
-  container: 'map',
-  style: 'https://tiles.openfreemap.org/styles/dark',
-  center: START.center,
-  zoom: START.zoom,
-  pitch: START.pitch,
-  bearing: START.bearing,
-  maxPitch: 85,
-  attributionControl: true,
-  canvasContextAttributes: {
-    antialias: true
-  }
-});
-
-map.addControl(
-  new maplibregl.NavigationControl({
-    showCompass: false,
-    visualizePitch: true
-  }),
-  'top-right'
-);
-
-map.on('load', () => {
-  try {
-    map.addSource('circle-buildings', {
-      type: 'vector',
-      url: 'https://tiles.openfreemap.org/planet'
-    });
-
-    const layers = map.getStyle().layers;
-    let labelLayer = undefined;
-
-    for (const layer of layers) {
-      if (
-        layer.type === 'symbol' &&
-        layer.layout &&
-        layer.layout['text-field']
-      ) {
-        labelLayer = layer.id;
-        break;
-      }
-    }
-
-    const buildingLayer = {
-      id: 'circle-3d-buildings',
-      source: 'circle-buildings',
-      'source-layer': 'building',
-      type: 'fill-extrusion',
-      minzoom: 14,
-      filter: [
-        '!=',
-        ['get', 'hide_3d'],
-        true
-      ],
-      paint: {
-        'fill-extrusion-color': [
-          'interpolate',
-          ['linear'],
-          ['coalesce', ['get', 'render_height'], 0],
-          0, '#718096',
-          80, '#718da9',
-          200, '#a3b9d0'
-        ],
-
-        'fill-extrusion-height': [
-          'interpolate',
-          ['linear'],
-          ['zoom'],
-          14, 0,
-          15, ['coalesce', ['get', 'render_height'], 0]
-        ],
-
-        'fill-extrusion-base': [
-          'coalesce',
-          ['get', 'render_min_height'],
-          0
-        ],
-
-        'fill-extrusion-opacity': 0.88
-      }
-    };
-
-    if (labelLayer) {
-      map.addLayer(buildingLayer, labelLayer);
-    } else {
-      map.addLayer(buildingLayer);
-    }
-
-    // Sample marker, not a real user
-    const markerElement = document.createElement('div');
-    markerElement.className = 'circle-marker';
-    markerElement.textContent = 'C';
-
-    new maplibregl.Marker({
-      element: markerElement,
-      anchor: 'bottom'
-    })
-    .setLngLat(START.center)
-    .setPopup(
-      new maplibregl.Popup({
-        offset: 25
-      }).setText('CIRCLE sample location')
-    )
-    .addTo(map);
-
-    statusBox.textContent = 'CIRCLE 3D · Map ready';
-
-  } catch (error) {
+  function showError(message) {
     errorBox.style.display = 'block';
-    errorBox.textContent =
-      'Map setup error: ' + error.message;
-    statusBox.textContent = 'Map setup error';
+    errorBox.textContent = message;
+    status.textContent = 'CIRCLE 3D · Map error';
   }
-});
 
-map.on('error', (event) => {
-  console.error('Map error:', event.error);
-});
+  if (!window.maplibregl) {
+    showError('MapLibre library did not load. Check your internet connection.');
+    return;
+  }
 
-document.getElementById('tilt')
-.addEventListener('click', () => {
-  is3D = !is3D;
+  const START = {
+    center: [77.2090, 28.6139],
+    zoom: 15.5,
+    pitch: 60,
+    bearing: -20
+  };
 
-  map.easeTo({
-    pitch: is3D ? 60 : 0,
-    duration: 900
-  });
+  let is3D = true;
 
-  document.getElementById('tilt').textContent =
-    is3D ? '3D' : '2D';
-});
-
-document.getElementById('reset')
-.addEventListener('click', () => {
-  map.flyTo({
+  const map = new maplibregl.Map({
+    container: 'map',
+    style: 'https://tiles.openfreemap.org/styles/dark',
     center: START.center,
     zoom: START.zoom,
     pitch: START.pitch,
     bearing: START.bearing,
-    duration: 1500
+    maxPitch: 85,
+    attributionControl: true,
+    canvasContextAttributes: {
+      antialias: true
+    }
   });
 
-  is3D = true;
-  document.getElementById('tilt').textContent = '3D';
-});
+  map.addControl(
+    new maplibregl.NavigationControl({
+      showCompass: true
+    }),
+    'top-left'
+  );
 
-document.getElementById('locate')
-.addEventListener('click', () => {
-  if (!navigator.geolocation) {
-    alert('Location is not supported.');
-    return;
-  }
+  let mapLoaded = false;
 
-  navigator.geolocation.getCurrentPosition(
-    (position) => {
-      const lng = position.coords.longitude;
-      const lat = position.coords.latitude;
+  map.on('load', function () {
 
-      map.flyTo({
-        center: [lng, lat],
-        zoom: 16,
-        pitch: 60,
-        duration: 1500
+    mapLoaded = true;
+    status.textContent = 'CIRCLE 3D · Adding buildings...';
+
+    try {
+
+      map.addSource('circle-buildings', {
+        type: 'vector',
+        url: 'https://tiles.openfreemap.org/planet'
       });
 
-      statusBox.textContent = 'Showing your location';
-    },
-    (error) => {
-      alert('Location unavailable. Please allow location permission.');
-    },
-    {
-      enableHighAccuracy: true,
-      timeout: 15000
-    }
-  );
-});
+      const layers = map.getStyle().layers;
+      let labelLayer;
 
+      for (const layer of layers) {
+        if (
+          layer.type === 'symbol' &&
+          layer.layout &&
+          layer.layout['text-field']
+        ) {
+          labelLayer = layer.id;
+          break;
+        }
+      }
+
+      const buildings = {
+        id: 'circle-3d-buildings',
+        source: 'circle-buildings',
+        'source-layer': 'building',
+        type: 'fill-extrusion',
+        minzoom: 14,
+        filter: ['!=', ['get', 'hide_3d'], true],
+        paint: {
+          'fill-extrusion-color': '#8399b1',
+
+          'fill-extrusion-height': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            14, 0,
+            15, ['coalesce', ['get', 'render_height'], 0]
+          ],
+
+          'fill-extrusion-base': [
+            'coalesce',
+            ['get', 'render_min_height'], 0
+          ],
+
+          'fill-extrusion-opacity': 0.9
+        }
+      };
+
+      if (labelLayer) {
+        map.addLayer(buildings, labelLayer);
+      } else {
+        map.addLayer(buildings);
+      }
+
+      const marker = document.createElement('div');
+      marker.className = 'circle-marker';
+      marker.textContent = 'C';
+
+      new maplibregl.Marker({
+        element: marker,
+        anchor: 'bottom'
+      })
+      .setLngLat(START.center)
+      .setPopup(
+        new maplibregl.Popup().setText(
+          'CIRCLE sample location'
+        )
+      )
+      .addTo(map);
+
+      status.textContent = 'CIRCLE 3D · Map ready';
+
+    } catch (error) {
+      showError('Building error: ' + error.message);
+    }
+
+  });
+
+  map.on('error', function (event) {
+    console.error('Map error:', event.error);
+
+    if (!mapLoaded) {
+      status.textContent = 'CIRCLE 3D · Loading map data...';
+    }
+  });
+
+  setTimeout(function () {
+    if (!mapLoaded) {
+      showError(
+        'Map is taking too long. Check your internet connection or map service.'
+      );
+    }
+  }, 20000);
+
+  document.getElementById('tilt')
+  .addEventListener('click', function () {
+    is3D = !is3D;
+
+    map.easeTo({
+      pitch: is3D ? 60 : 0,
+      duration: 900
+    });
+
+    this.textContent = is3D ? '3D' : '2D';
+  });
+
+  document.getElementById('reset')
+  .addEventListener('click', function () {
+    map.flyTo({
+      center: START.center,
+      zoom: START.zoom,
+      pitch: START.pitch,
+      bearing: START.bearing,
+      duration: 1500
+    });
+
+    is3D = true;
+    document.getElementById('tilt').textContent = '3D';
+  });
+
+  document.getElementById('locate')
+  .addEventListener('click', function () {
+
+    if (!navigator.geolocation) {
+      alert('Location is not supported by this browser.');
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      function (position) {
+
+        map.flyTo({
+          center: [
+            position.coords.longitude,
+            position.coords.latitude
+          ],
+          zoom: 16,
+          pitch: 60,
+          duration: 1500
+        });
+
+        status.textContent = 'Showing your location';
+      },
+
+      function () {
+        alert('Location unavailable. Allow location permission.');
+      },
+
+      {
+        enableHighAccuracy: true,
+        timeout: 15000
+      }
+    );
+
+  });
+
+})();
 </script>
+
 </body>
 </html>
