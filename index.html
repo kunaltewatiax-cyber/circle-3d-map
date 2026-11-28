@@ -10,8 +10,6 @@ content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet"
 href="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.css">
 
-<script src="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.js"></script>
-
 <style>
 * { box-sizing: border-box; }
 
@@ -144,8 +142,12 @@ html, body {
   CIRCLE 3D · Starting map...
 </div>
 
-<script>
+<script type="module">
+import * as maplibregl from
+'https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.mjs';
+
 (function () {
+  
 
   const status = document.getElementById('status');
   const errorBox = document.getElementById('error');
