@@ -281,12 +281,13 @@ if (!maplibregl || !maplibregl.Map) {
   });
 
   map.on('error', function (event) {
-    console.error('Map error:', event.error);
+  const message =
+    event.error?.message || 'Unknown map error';
 
-    if (!mapLoaded) {
-      status.textContent = 'CIRCLE 3D · Loading map data...';
-    }
-  });
+  console.error('CIRCLE MAP ERROR:', event.error);
+
+  showError('Map rendering error: ' + message);
+});
 
   setTimeout(function () {
     if (!mapLoaded) {
