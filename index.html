@@ -166,8 +166,8 @@ if (!maplibregl || !maplibregl.Map) {
   
 const START = {
   center: [77.2090, 28.6139],
-  zoom: 16,
-  pitch: 70,
+  zoom: 17,
+  pitch: 75,
   bearing: -20
 };
   let is3D = true;
@@ -246,21 +246,17 @@ const buildings = {
       300, '#315d8b'
     ],
 
-    'fill-extrusion-height': [
-      'interpolate',
-      ['linear'],
-      ['zoom'],
-      15, 0,
-      16, ['coalesce', ['get', 'render_height'], 0]
-    ],
+'fill-extrusion-height': [
+  '*',
+  1.8,
+  ['coalesce', ['get', 'render_height'], 8]
+],
 
-    'fill-extrusion-base': [
-      'interpolate',
-      ['linear'],
-      ['zoom'],
-      15, 0,
-      16, ['coalesce', ['get', 'render_min_height'], 0]
-    ],
+'fill-extrusion-base': [
+  '*',
+  1.8,
+  ['coalesce', ['get', 'render_min_height'], 0]
+],
 
     'fill-extrusion-opacity': 0.95
   }
